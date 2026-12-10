@@ -205,8 +205,7 @@ public class Bookshelf extends JavaPlugin {
             hopperMinecartTask.cancel();
         }
         if (enableHopperSupport) {
-            hopperTicksPerTransfer = Bukkit.spigot().getConfig().getInt("world-settings.default.ticks-per.hopper-transfer");
-            hopperAmount = Bukkit.spigot().getConfig().getInt("world-settings.default.hopper-amount");
+            HopperUtils.reloadHopperSettings();
             HopperUtils.hopperCheck();
             HopperUtils.hopperMinecartCheck();
         }

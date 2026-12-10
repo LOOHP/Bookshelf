@@ -32,6 +32,7 @@ import com.loohp.bookshelf.objectholders.BookshelfHolder;
 import com.loohp.bookshelf.objectholders.BookshelfState;
 import com.loohp.bookshelf.objectholders.BookshelfViewType;
 import com.loohp.bookshelf.objectholders.LWCRequestOpenData;
+import com.loohp.bookshelf.utils.HopperUtils;
 import com.loohp.bookshelf.utils.MCVersion;
 import com.loohp.bookshelf.utils.legacy.LegacyConfigConverter;
 import com.loohp.platformscheduler.Scheduler;
@@ -60,6 +61,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -120,6 +122,9 @@ public class BookshelfEvents implements Listener {
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
         World world = event.getWorld();
+        if (Bookshelf.enableHopperSupport) {
+            HopperUtils.loadHopperSettings(world);
+        }
         if (!Bookshelf.disabledWorlds.contains(world.getName())) {
             BookshelfManager manager = BookshelfManager.loadWorld(Bookshelf.plugin, world);
             File legacyData = new File(Bookshelf.plugin.getDataFolder().getAbsolutePath() + "/bookshelfdata.json");
@@ -127,6 +132,11 @@ public class BookshelfEvents implements Listener {
                 LegacyConfigConverter.mergeLegacy(legacyData, manager);
             }
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWorldUnload(WorldUnloadEvent event) {
+        HopperUtils.unloadHopperSettings(event.getWorld());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

@@ -35,6 +35,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Hopper;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.minecart.HopperMinecart;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
@@ -49,21 +50,66 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class HopperUtils {
 
+    private static final int DEFAULT_HOPPER_TRANSFER = 8;
+    private static final int DEFAULT_HOPPER_AMOUNT = 1;
     private static final Map<World, Long> PerWorldHopperTransferCurrentTick = new ConcurrentHashMap<>();
     private static final Map<World, Long> PerWorldHopperTransferSpeed = new ConcurrentHashMap<>();
     private static final Map<World, Long> PerWorldHopperTransferAmount = new ConcurrentHashMap<>();
 
-    public static void hopperMinecartCheck() {
+    public static void reloadHopperSettings() {
+        YamlConfiguration config = getSpigotConfig();
+        Bookshelf.hopperTicksPerTransfer = config == null ? DEFAULT_HOPPER_TRANSFER : config.getInt("world-settings.default.ticks-per.hopper-transfer", DEFAULT_HOPPER_TRANSFER);
+        Bookshelf.hopperAmount = config == null ? DEFAULT_HOPPER_AMOUNT : config.getInt("world-settings.default.hopper-amount", DEFAULT_HOPPER_AMOUNT);
+        PerWorldHopperTransferCurrentTick.clear();
+        PerWorldHopperTransferSpeed.clear();
+        PerWorldHopperTransferAmount.clear();
         for (World world : Bukkit.getWorlds()) {
-            if (Bukkit.spigot().getConfig().contains("world-settings." + world.getName() + ".ticks-per.hopper-transfer")) {
-                long rate = Bukkit.spigot().getConfig().getLong("world-settings." + world.getName() + ".ticks-per.hopper-transfer");
-                PerWorldHopperTransferSpeed.put(world, rate);
-            }
-            if (Bukkit.spigot().getConfig().contains("world-settings." + world.getName() + ".hopper-amount")) {
-                long amount = Bukkit.spigot().getConfig().getLong("world-settings." + world.getName() + ".hopper-amount");
-                PerWorldHopperTransferAmount.put(world, amount);
-            }
+            loadHopperSettings(world, config);
         }
+    }
+
+    public static void loadHopperSettings(World world) {
+        loadHopperSettings(world, getSpigotConfig());
+    }
+
+    public static void unloadHopperSettings(World world) {
+        PerWorldHopperTransferCurrentTick.remove(world);
+        PerWorldHopperTransferSpeed.remove(world);
+        PerWorldHopperTransferAmount.remove(world);
+    }
+
+    private static void loadHopperSettings(World world, YamlConfiguration config) {
+        if (config != null) {
+            String path = "world-settings." + world.getName() + ".";
+            PerWorldHopperTransferSpeed.put(world, config.getLong(path + "ticks-per.hopper-transfer", Bookshelf.hopperTicksPerTransfer));
+            PerWorldHopperTransferAmount.put(world, config.getLong(path + "hopper-amount", Bookshelf.hopperAmount));
+            return;
+        }
+
+        // Paper 26.4 migrated the Spigot settings to its effective world configuration.
+        try {
+            Object level = world.getClass().getMethod("getHandle").invoke(world);
+            Object paperConfig = level.getClass().getMethod("paperConfig").invoke(level);
+            Object tickRates = paperConfig.getClass().getField("tickRates").get(paperConfig);
+            Object hopper = paperConfig.getClass().getField("hopper").get(paperConfig);
+            long rate = tickRates.getClass().getField("hopperTransfer").getInt(tickRates);
+            long amount = hopper.getClass().getField("amount").getInt(hopper);
+            PerWorldHopperTransferSpeed.put(world, rate);
+            PerWorldHopperTransferAmount.put(world, amount);
+        } catch (ReflectiveOperationException e) {
+            Bookshelf.plugin.getLogger().warning("Unable to read hopper settings for " + world.getName() + "; using defaults: " + e);
+        }
+    }
+
+    private static YamlConfiguration getSpigotConfig() {
+        try {
+            return Bukkit.spigot().getConfig();
+        } catch (NoSuchMethodError e) {
+            return null;
+        }
+    }
+
+    public static void hopperMinecartCheck() {
         Bookshelf.hopperMinecartTask = Scheduler.runTaskTimer(Bookshelf.plugin, () -> {
             long start = System.currentTimeMillis();
             long startNano = System.nanoTime();
