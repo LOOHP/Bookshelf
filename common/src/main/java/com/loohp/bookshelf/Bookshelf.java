@@ -364,9 +364,9 @@ public class Bookshelf extends JavaPlugin {
 
         String Lands = "Lands";
         if (isPluginEnabled(Lands)) {
-            hookMessage(Lands);
             getServer().getPluginManager().registerEvents(new LandEvents(), this);
             landsHook = true;
+            hookMessage(Lands);
         }
 
         String PlotSquared = "PlotSquared";

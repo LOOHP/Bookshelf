@@ -22,37 +22,31 @@ package com.loohp.bookshelf.listeners.hooks;
 
 import com.loohp.bookshelf.Bookshelf;
 import com.loohp.bookshelf.api.events.PlayerOpenBookshelfEvent;
-import me.angeschossen.lands.api.flags.Flags;
-import me.angeschossen.lands.api.integration.LandsIntegration;
+import me.angeschossen.lands.api.LandsIntegration;
+import me.angeschossen.lands.api.flags.type.Flags;
 import me.angeschossen.lands.api.land.Area;
-import org.bukkit.entity.Player;
+import me.angeschossen.lands.api.player.LandPlayer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 public class LandEvents implements Listener {
 
-    private static final LandsIntegration landsApi = new LandsIntegration(Bookshelf.plugin);
+    private final LandsIntegration landsApi = LandsIntegration.of(Bookshelf.plugin);
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onLandCheck(PlayerOpenBookshelfEvent event) {
-
         if (!Bookshelf.landsHook) {
             return;
         }
-
-        Player player = event.getPlayer();
-
-        Area area = landsApi.getAreaByLoc(event.getLocation());
-
+        Area area = landsApi.getArea(event.getLocation());
         if (area == null) {
             return;
         }
-
-        if (!area.hasFlag(player, Flags.INTERACT_CONTAINER, true)) {
+        LandPlayer player = landsApi.getLandPlayer(event.getPlayer().getUniqueId());
+        if (player == null || !area.hasRoleFlag(player, Flags.INTERACT_CONTAINER, null, true)) {
             event.setCancelled(true);
         }
-
     }
 
 }

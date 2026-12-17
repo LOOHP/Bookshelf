@@ -25,7 +25,7 @@
 	<groupId>com.loohp</groupId>
 	<artifactId>Bookshelf</artifactId>
 	<name>Bookshelf</name>
-	<version>2026.1.4.0</version>
+	<version>2026.1.5.0</version>
 
 	<description>Open bookshelves like chests and store books inside them, as well as boosting enchantment tables!</description>
 	<url>https://github.com/LOOHP/Bookshelf</url>
@@ -215,6 +215,10 @@
 			<url>https://jitpack.io</url>
 		</repository>
 		<repository>
+			<id>incredibleplugins</id>
+			<url>https://repo.incredibleplugins.com/releases</url>
+		</repository>
+		<repository>
 			<id>dmulloy2-repo</id>
 			<url>https://repo.dmulloy2.net/repository/public/</url>
 		</repository>
@@ -316,9 +320,9 @@
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
-			<groupId>com.github.angeschossen</groupId>
-			<artifactId>LandsAPI</artifactId>
-			<version>5.12.1</version>
+			<groupId>com.incredibleplugins</groupId>
+			<artifactId>lands-api</artifactId>
+			<version>9.4.0</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -725,6 +729,12 @@
 		<dependency>
 			<groupId>com.loohp</groupId>
 			<artifactId>Bookshelf-V26_4</artifactId>
+			<version>${project.version}</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.loohp</groupId>
+			<artifactId>Bookshelf-V26_4_1</artifactId>
 			<version>${project.version}</version>
 			<scope>compile</scope>
 		</dependency>
